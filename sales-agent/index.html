@@ -26,6 +26,18 @@
 </div><button class="primary" id="submit" type="submit">Generate my growth report →</button><div class="notice">Demo limits: up to 5 reports per hour per IP. AI research may incur API usage costs for the service owner. No emails are sent and no customer data is stored by this page.</div></form>
 </section>
 <section class="output" id="output"><div class="panel"><h2>Your AI business growth report</h2><div class="report" id="report"></div><div class="actions"><button class="secondary" id="copy">Copy report</button><button class="secondary" id="download">Download TXT</button></div></div></section>
+
+<section class="panel" style="margin-top:22px" id="email-sender">
+  <h2 style="margin:0 0 5px">Send a business email</h2>
+  <p style="color:#758095;font-size:13px;margin:0 0 18px">Review the recipient and message. Nothing is sent until you tick the confirmation box and press Send.</p>
+  <form id="sendForm"><div class="grid">
+    <div class="field full"><label for="emailTo">Recipient email</label><input id="emailTo" type="email" required maxlength="254" placeholder="customer@example.com"></div>
+    <div class="field full"><label for="emailSubject">Subject</label><input id="emailSubject" required maxlength="200" placeholder="A quick improvement to your product descriptions"></div>
+    <div class="field full"><label for="emailText">Email message</label><textarea id="emailText" required maxlength="10000" style="min-height:180px" placeholder="Write or paste the email you want to send."></textarea></div>
+    <div class="field full"><label style="display:flex;gap:9px;align-items:flex-start;font-weight:600"><input id="emailConfirm" type="checkbox" style="width:auto;margin-top:2px" required><span>I have reviewed this message, verified the recipient, and confirm that this one email may be sent.</span></label></div>
+  </div><button class="primary" id="sendButton" type="submit">Send this email</button><div class="notice" id="sendNotice">Sending requires a verified sender address and email provider API key. Use only for relevant, lawful business outreach; do not send bulk unsolicited messages.</div></form>
+</section>
+
 <div class="footer">Global Sales AI · Early access prototype · AI-generated recommendations require human review.</div>
 </main>
 <script>
@@ -39,4 +51,19 @@ const payload={businessType:document.getElementById('type').value.trim(),country
 try{const r=await fetch(API+'/api/sales/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');report=d.report;reportEl.textContent=report;out.style.display='block';out.scrollIntoView({behavior:'smooth',block:'start'})}catch(err){alert(err.message)}finally{submit.disabled=false;submit.textContent='Generate my growth report →'}});
 document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(report);document.getElementById('copy').textContent='Copied!'}catch(e){alert('Copy is not available in this browser.')}});
 document.getElementById('download').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));a.download='global-sales-ai-report.txt';a.click();URL.revokeObjectURL(a.href)});
+
+
+const sendForm=document.getElementById('sendForm'),sendButton=document.getElementById('sendButton'),sendNotice=document.getElementById('sendNotice');
+sendForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!document.getElementById('emailConfirm').checked)return;
+  sendButton.disabled=true;sendButton.textContent='Sending…';sendNotice.textContent='Contacting the email provider…';
+  const payload={to:document.getElementById('emailTo').value.trim(),subject:document.getElementById('emailSubject').value.trim(),text:document.getElementById('emailText').value.trim(),confirmed:true};
+  try{
+    const r=await fetch(API+'/api/sales/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const d=await r.json();if(!r.ok)throw new Error(d.error||'Email could not be sent.');
+    sendNotice.textContent='Accepted by the email provider. Message ID: '+(d.id||'not provided');sendForm.reset();
+  }catch(err){sendNotice.textContent=err.message}
+  finally{sendButton.disabled=false;sendButton.textContent='Send this email'}
+});
 </script></body></html>
