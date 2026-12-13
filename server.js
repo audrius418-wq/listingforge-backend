@@ -156,7 +156,7 @@ app.post('/api/sales/analyze', async (req, res) => {
   if (!client) return res.status(503).json({ error: 'AI service is not configured. Please contact the site owner.' });
   const { website = '', businessType = '', country = '', language = 'English', goal = 'Get more customers', details = '' } = req.body || {};
   if (!businessType.trim() || !country.trim()) return res.status(400).json({ error: 'Please enter the business type and target country.' });
-  if (website && !/^https?:\\/\\//i.test(website.trim())) return res.status(400).json({ error: 'Website must start with https:// or http://.' });
+  if (website) { let parsed; try { parsed = new URL(website.trim()); } catch { return res.status(400).json({ error: 'Enter a valid website URL.' }); } if (!['http:', 'https:'].includes(parsed.protocol)) return res.status(400).json({ error: 'Website must start with https:// or http://.' }); }
   if ([website, businessType, country, goal, details].some(v => String(v).length > 1500)) return res.status(400).json({ error: 'Each field must be 1,500 characters or fewer.' });
   recent.push(now); salesRequests.set(ip, recent);
   try {
