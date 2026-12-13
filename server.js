@@ -190,4 +190,39 @@ app.post('/api/sales/analyze', async (req, res) => {
   }
 });
 
+
+const emailSendRequests = new Map();
+app.post('/api/sales/send', async (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const recent = (emailSendRequests.get(ip) || []).filter(t => now - t < 60 * 60 * 1000);
+  if (recent.length >= 10) return res.status(429).json({ error: 'Sending limit reached. Try again later.' });
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.SALES_FROM_EMAIL;
+  if (!apiKey || !from) return res.status(503).json({ error: 'Email sending is not configured yet. The owner must add a Resend API key and a verified sender address.' });
+  const { to = '', subject = '', text = '', confirmed = false } = req.body || {};
+  const recipient = String(to).trim(), title = String(subject).trim(), body = String(text).trim();
+  if (confirmed !== true) return res.status(400).json({ error: 'Please review the email and confirm before sending.' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) return res.status(400).json({ error: 'Enter a valid recipient email address.' });
+  if (!title || title.length > 200) return res.status(400).json({ error: 'Subject is required and must be 200 characters or fewer.' });
+  if (!body || body.length > 10000) return res.status(400).json({ error: 'Email text is required and must be 10,000 characters or fewer.' });
+  recent.push(now); emailSendRequests.set(ip, recent);
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to: [recipient], subject: title, text: body })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      console.error('Email provider rejected send:', response.status, data?.message || data?.name || 'unknown error');
+      return res.status(502).json({ error: 'Email provider could not send this message. Check the sender verification and provider settings.' });
+    }
+    res.json({ ok: true, id: data.id || null, message: 'Email accepted by the email provider.' });
+  } catch (error) {
+    console.error('Email sending failed:', error?.message || error);
+    res.status(502).json({ error: 'Could not connect to the email provider.' });
+  }
+});
+
 app.listen(port, '0.0.0.0', () => console.log(`ListingForge AI backend listening on port ${port}`));
