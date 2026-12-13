@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Multilingual AI sales and marketing copilot for businesses worldwide.">
+<title>Global Sales AI — Grow across borders</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f5f7fb}*{box-sizing:border-box}body{margin:0}.wrap{max-width:980px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;margin:8px 0 42px}.brand{font-weight:850;font-size:19px;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}.mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6857e8,#2588d9);color:white;display:grid;place-items:center}.status{font-size:12px;padding:7px 11px;border:1px solid #dce3ed;border-radius:99px;background:white;color:#596579}.hero{text-align:center;max-width:730px;margin:0 auto 30px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:1.6px;color:#6257d9;text-transform:uppercase}.hero h1{font-size:clamp(34px,7vw,58px);letter-spacing:-2px;line-height:1.02;margin:12px 0}.hero p{font-size:17px;line-height:1.6;color:#667085;margin:0}.panel{background:white;border:1px solid #e1e7f0;border-radius:22px;padding:24px;box-shadow:0 14px 40px #26385b0c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field.full{grid-column:1/-1}label{display:block;font-size:13px;font-weight:750;margin:0 0 7px}input,select,textarea{width:100%;padding:13px;border:1px solid #d9e1eb;border-radius:11px;background:#fff;color:#172033;font:inherit;font-size:14px}textarea{min-height:92px;resize:vertical}.hint{font-size:11px;color:#7a8495;margin-top:6px}.primary{border:0;border-radius:12px;background:linear-gradient(110deg,#6857e8,#287ed1);color:white;font-weight:800;padding:15px 20px;width:100%;font-size:15px;margin-top:17px;cursor:pointer}.primary:disabled{opacity:.55;cursor:wait}.notice{font-size:12px;color:#778196;line-height:1.5;margin:12px 2px 0}.output{display:none;margin-top:22px}.output h2{margin:0 0 12px}.report{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:14px;color:#283348;background:#fbfcfe;border:1px solid #e6ebf2;padding:18px;border-radius:14px}.actions{display:flex;gap:10px;margin-top:12px}.secondary{border:1px solid #dce3ed;background:white;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.feature{background:#fff;border:1px solid #e5eaf1;border-radius:15px;padding:16px}.feature b{display:block;font-size:13px;margin:7px 0}.feature span{font-size:12px;color:#748095;line-height:1.45}.footer{text-align:center;font-size:11px;color:#8a93a3;padding:25px 0 10px}@media(max-width:650px){.wrap{padding:16px}.top{margin-bottom:30px}.grid,.features{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:18px}.hero h1{letter-spacing:-1.3px}.actions{flex-wrap:wrap}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="mark">G</div>Global Sales AI</div><div class="status" id="status">Connecting to AI…</div></header>
+<section class="hero"><div class="eyebrow">One business · many markets</div><h1>Find your next growth opportunity.</h1><p>A multilingual AI copilot that researches your business, maps customer opportunities and prepares practical sales campaigns for markets around the world.</p></section>
+<section class="features">
+<div class="feature">🌍<b>Global markets</b><span>Adapt strategies to the country and audience you want to reach.</span></div>
+<div class="feature">✍️<b>Multilingual content</b><span>Create outreach and marketing drafts in your chosen language.</span></div>
+<div class="feature">📈<b>Practical action plan</b><span>Get concrete sales experiments and measurable KPIs.</span></div>
+</section>
+<section class="panel"><h2 style="margin:0 0 5px">Create your business growth report</h2><p style="color:#758095;font-size:13px;margin:0 0 20px">Tell us about the business. The AI will separate verified findings from assumptions.</p>
+<form id="form"><div class="grid">
+<div class="field"><label for="type">Business type *</label><input id="type" required maxlength="1500" placeholder="e.g. Online home decor store"></div>
+<div class="field"><label for="country">Target country or market *</label><input id="country" required maxlength="1500" placeholder="e.g. Germany, United States, worldwide"></div>
+<div class="field full"><label for="website">Website (optional)</label><input id="website" type="url" maxlength="1500" placeholder="https://example.com"><div class="hint">Only public website information may be researched. Do not enter passwords or private data.</div></div>
+<div class="field"><label for="language">Report language</label><select id="language"><option>English</option><option>Spanish</option><option>German</option><option>French</option><option>Italian</option><option>Portuguese</option><option>Polish</option><option>Lithuanian</option><option>Russian</option><option>Dutch</option><option>Japanese</option><option>Chinese</option><option>Arabic</option><option>Turkish</option><option>Ukrainian</option></select></div>
+<div class="field"><label for="goal">Main goal</label><select id="goal"><option>Get more customers</option><option>Increase online sales</option><option>Enter a new country</option><option>Improve marketing</option><option>Generate B2B leads</option><option>Improve repeat purchases</option></select></div>
+<div class="field full"><label for="details">Additional details (optional)</label><textarea id="details" maxlength="1500" placeholder="Describe your products, ideal customers, current challenges or budget."></textarea></div>
+</div><button class="primary" id="submit" type="submit">Generate my growth report →</button><div class="notice">Demo limits: up to 5 reports per hour per IP. AI research may incur API usage costs for the service owner. No emails are sent and no customer data is stored by this page.</div></form>
+</section>
+<section class="output" id="output"><div class="panel"><h2>Your AI business growth report</h2><div class="report" id="report"></div><div class="actions"><button class="secondary" id="copy">Copy report</button><button class="secondary" id="download">Download TXT</button></div></div></section>
+<div class="footer">Global Sales AI · Early access prototype · AI-generated recommendations require human review.</div>
+</main>
+<script>
+const API='https://listingforge-ai-backend.onrender.com';
+const statusEl=document.getElementById('status');
+async function health(){try{const r=await fetch(API+'/health');const d=await r.json();statusEl.textContent=d.ok&&d.openaiConfigured?'AI service online':'AI setup required'}catch(e){statusEl.textContent='AI service unavailable'}}
+health();
+const form=document.getElementById('form'),submit=document.getElementById('submit'),out=document.getElementById('output'),reportEl=document.getElementById('report');let report='';
+form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;submit.textContent='Researching and preparing your report…';out.style.display='none';
+const payload={businessType:document.getElementById('type').value.trim(),country:document.getElementById('country').value.trim(),website:document.getElementById('website').value.trim(),language:document.getElementById('language').value,goal:document.getElementById('goal').value,details:document.getElementById('details').value.trim()};
+try{const r=await fetch(API+'/api/sales/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');report=d.report;reportEl.textContent=report;out.style.display='block';out.scrollIntoView({behavior:'smooth',block:'start'})}catch(err){alert(err.message)}finally{submit.disabled=false;submit.textContent='Generate my growth report →'}});
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(report);document.getElementById('copy').textContent='Copied!'}catch(e){alert('Copy is not available in this browser.')}});
+document.getElementById('download').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));a.download='global-sales-ai-report.txt';a.click();URL.revokeObjectURL(a.href)});
+</script></body></html>
