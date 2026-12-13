@@ -146,4 +146,48 @@ app.get('/api/jobs/:id/results', (req, res) => {
   res.json({ items: job.results, failed: job.failed });
 });
 
+
+const salesRequests = new Map();
+app.post('/api/sales/analyze', async (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const recent = (salesRequests.get(ip) || []).filter(t => now - t < 60 * 60 * 1000);
+  if (recent.length >= 5) return res.status(429).json({ error: 'Free demo limit reached: 5 analyses per hour per IP. Please try again later.' });
+  if (!client) return res.status(503).json({ error: 'AI service is not configured. Please contact the site owner.' });
+  const { website = '', businessType = '', country = '', language = 'English', goal = 'Get more customers', details = '' } = req.body || {};
+  if (!businessType.trim() || !country.trim()) return res.status(400).json({ error: 'Please enter the business type and target country.' });
+  if (website && !/^https?:\\/\\//i.test(website.trim())) return res.status(400).json({ error: 'Website must start with https:// or http://.' });
+  if ([website, businessType, country, goal, details].some(v => String(v).length > 1500)) return res.status(400).json({ error: 'Each field must be 1,500 characters or fewer.' });
+  recent.push(now); salesRequests.set(ip, recent);
+  try {
+    const prompt = [
+      'You are a practical, multilingual international small-business sales and marketing advisor.',
+      'Create a useful business growth report for the business described below.',
+      'If a public website URL is supplied, use web search to look for publicly available information about that exact business and website. If you cannot verify it, clearly say so and base the report only on user-provided details.',
+      'Never invent company facts, traffic, revenue, conversion rates, contacts, customer names, or performance data.',
+      'Clearly label verified observations, assumptions, and recommendations separately.',
+      'Do not claim to have contacted anyone. Do not send emails or messages.',
+      'Provide: (1) short business snapshot, (2) likely customer segments, (3) 5 practical sales opportunities, (4) a 7-day action plan, (5) 3 ethical customer-acquisition channels, (6) one personalized outreach email draft in the requested language with an English translation, (7) 3 measurable KPIs.',
+      'Respect privacy, anti-spam rules, and local marketing laws. Do not recommend scraping personal data or mass unsolicited messaging.',
+      'Write the entire report in ' + language + ', except the explicitly requested English translation.',
+      '\nBusiness type: ' + businessType +
+      '\nTarget country/market: ' + country +
+      '\nWebsite: ' + (website || 'Not provided') +
+      '\nMain goal: ' + goal +
+      '\nAdditional business details: ' + (details || 'Not provided')
+    ].join('\n');
+    const response = await client.responses.create({
+      model: MODEL,
+      tools: [{ type: 'web_search' }],
+      input: prompt
+    });
+    const report = response.output_text?.trim();
+    if (!report) throw new Error('The AI returned an empty report.');
+    res.json({ report, model: MODEL, researchedWebsite: Boolean(website) });
+  } catch (err) {
+    console.error('Sales analysis failed:', err?.message || err);
+    res.status(502).json({ error: 'Analysis failed: ' + (err?.message || 'AI request error') });
+  }
+});
+
 app.listen(port, '0.0.0.0', () => console.log(`ListingForge AI backend listening on port ${port}`));
